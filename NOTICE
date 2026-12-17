@@ -1,0 +1,15 @@
+Ketupa-EDA-Lite-1.5B
+Product creator and fine-tuning customizer: hongbo.li.
+
+This release is derived from Qwen/Qwen2.5-1.5B-Instruct, produced by
+the Qwen Team, Alibaba Cloud, and distributed under Apache License 2.0.
+Upstream model: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+Upstream project: https://github.com/QwenLM/Qwen2.5
+
+Changes in this derivative: EDA-focused supervised adaptation, merge of
+the resulting adapter, and conversion to F16 GGUF. Release GGUF shards
+may additionally reorganize the file for distribution without changing
+tensor values. Original upstream license and attribution are preserved.
+
+The repository does not distribute llama.cpp binaries, Ketupa Runtime,
+commercial solvers, credentials, or private training and retrieval data.

@@ -1,0 +1,8 @@
+__pycache__/
+*.gguf
+*.safetensors
+*.sqlite*
+.env*
+*.pem
+*.key
+*.log
