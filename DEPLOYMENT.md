@@ -5,7 +5,7 @@
 ## 1. 下载与校验
 
 1. 打开 [GitHub Release](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16)，在 **Assets** 下载四个 `*-of-00004.gguf` 和 `GGUF-SHA256SUMS`。四片必须保留原文件名并放在同一目录。
-2. 从 [llama.cpp Releases](https://github.com/ggml-org/llama.cpp/releases) 选择与你的 Windows 或 Linux、CPU 架构和 GPU 匹配的预编译包。解压到本地；不要从未经验证的镜像下载可执行文件。
+2. 从 [llama.cpp Releases](https://github.com/ggml-org/llama.cpp/releases) 选择与你的 Windows 或 Linux、CPU 架构和 GPU 匹配的预编译包。解压到本地；不要从未经验证的镜像下载可执行文件。精简的 Debian/Ubuntu 若提示找不到 `libgomp.so.1`，请通过系统包管理器安装 `libgomp1` 后再启动。
 3. 在模型目录校验文件。Linux 用 `sha256sum -c GGUF-SHA256SUMS`。Windows 在 PowerShell 运行：
 
    ```powershell
