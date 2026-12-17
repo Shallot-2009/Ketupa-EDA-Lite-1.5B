@@ -2,6 +2,16 @@ name: Mirror the verified F16 GGUF
 
 on:
   workflow_dispatch:
+    inputs:
+      source:
+        description: Release source or a bandwidth-free upstream reachability check
+        type: choice
+        options: [official, upstream-probe, lossless-transport]
+        default: official
+      transport_sha:
+        description: SHA-256 of the optional lossless transport archive
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -19,7 +29,17 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Check upstream HTTPS range requests
+        if: inputs.source == 'upstream-probe'
+        run: |
+          url=https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/model.safetensors
+          result="$(curl -fLsS --proto '=https' --proto-redir '=https' --connect-timeout 12 \
+            --max-time 20 --range 0-1023 --output range.bin --write-out '%{http_code} %{size_download}' "$url")"
+          test "$result" = '206 1024'
+          echo 'Upstream range request verified.'
+
       - name: Verify the public model and splitter
+        if: inputs.source == 'official'
         run: |
           mkdir -p payload runtime
           cd payload
@@ -36,6 +56,7 @@ jobs:
           tar -xzf splitter.tar.gz --no-same-owner
 
       - name: Check every native GGUF shard
+        if: inputs.source == 'official'
         run: |
           mapfile -t executables < <(find "$(pwd)/runtime" -type f -name llama-gguf-split)
           test "${#executables[@]}" -eq 1
@@ -50,7 +71,40 @@ jobs:
           SUMS
           sha256sum -c GGUF-SHA256SUMS
 
+      - name: Check out the pinned transport decoder
+        if: inputs.source == 'lossless-transport'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+
+      - name: Verify the stock base and the transport archive
+        if: inputs.source == 'lossless-transport'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Shallot-2009/Ketupa-EDA-Lite-1.5B
+          TRANSPORT_SHA: ${{ inputs.transport_sha }}
+        run: |
+          [[ "$TRANSPORT_SHA" =~ ^[a-f0-9]{64}$ ]]
+          mkdir -p payload
+          gh release download v2026.12.16 -p gguf-lossless-transport.zip -D payload
+          printf '%s  payload/gguf-lossless-transport.zip\n' "$TRANSPORT_SHA" | sha256sum -c -
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+            --connect-timeout 20 --retry 3 --max-time 3600 --continue-at - --output payload/base.safetensors \
+            https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/resolve/main/model.safetensors
+          echo 'dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee  payload/base.safetensors' | sha256sum -c -
+          gh release download v2026.12.16 -p GGUF-SHA256SUMS -D payload
+
+      - name: Restore exact F16 GGUF shards
+        if: inputs.source == 'lossless-transport'
+        run: |
+          python3 -m pip --disable-pip-version-check install --target "$RUNNER_TEMP/ketupa-numpy" numpy==2.2.6
+          PYTHONPATH="$RUNNER_TEMP/ketupa-numpy" python3 .github/gguf-exact-transport.py restore \
+            --base payload/base.safetensors --archive payload/gguf-lossless-transport.zip --directory payload
+          cd payload
+          sha256sum -c GGUF-SHA256SUMS
+
       - name: Upload without replacing existing release assets
+        if: inputs.source != 'upstream-probe'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: Shallot-2009/Ketupa-EDA-Lite-1.5B
