@@ -6,7 +6,7 @@ An open-weight EDA assistant customized by hongbo.li. The published v6 weights a
 
 ## Models and quickstart
 
-Download the [3.09 GB F16 GGUF](https://asen-tech.com/v1/product/model) or visit the [versioned GitHub release](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16). The original file's SHA-256 is `3cfabaed36f649c4f39ce247a7e52dde33ac9ac085f60234359ec7f2f25f8dfa`. For GitHub GGUF shards, if available, download all shards and pass the first file to `-m`.
+Download the [3.09 GB F16 GGUF](https://asen-tech.com/v1/product/model) from the official model host. The [versioned GitHub release](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16) provides the release notes, model link and checksum. The file's SHA-256 is `3cfabaed36f649c4f39ce247a7e52dde33ac9ac085f60234359ec7f2f25f8dfa`.
 
 ```sh
 llama-cli -m Ketupa-EDA-Lite-1.5B-F16.gguf -cnv -c 4096 -n 512

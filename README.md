@@ -14,7 +14,7 @@ Ketupa-EDA-Lite-1.5B 是 hongbo.li 创建并定制的轻量级 EDA 模型。它�
 | --- | --- | --- |
 | `Ketupa-EDA-Lite-1.5b` | F16 GGUF，单文件 3.09 GB | [官方单文件](https://asen-tech.com/v1/product/model) · [GitHub 发行](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16) |
 
-原始单文件的 SHA-256：`3cfabaed36f649c4f39ce247a7e52dde33ac9ac085f60234359ec7f2f25f8dfa`。可用 Windows `Get-FileHash <文件名> -Algorithm SHA256` 或 Linux `sha256sum <文件名>` 核对。GitHub 分片如有提供，下载全部分片放在同一目录，把第一片传给 `-m`；分片的散列以发行附件中的 `SHA256SUMS` 为准。
+权重由官网下载端点托管，GitHub Release 提供版本记录及校验文件。单文件的 SHA-256：`3cfabaed36f649c4f39ce247a7e52dde33ac9ac085f60234359ec7f2f25f8dfa`。可用 Windows `Get-FileHash <文件名> -Algorithm SHA256` 或 Linux `sha256sum <文件名>` 核对。
 
 ## 快速开始
 
