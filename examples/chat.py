@@ -2,7 +2,6 @@
 
 import argparse
 import json
-import os
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -27,8 +26,6 @@ def main():
         parser.error("Provide an HTTPS /v1 Base URL, or a local loopback HTTP /v1 Base URL.")
 
     headers = {"Content-Type": "application/json"}
-    if key := os.environ.get("KETUPA_API_KEY"):
-        headers["Authorization"] = f"Bearer {key}"
     payload = {
         "model": args.model,
         "messages": [
