@@ -1,0 +1,80 @@
+name: Mirror the verified F16 GGUF
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ketupa-f16-v2026-12-16
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Shallot-2009/Ketupa-EDA-Lite-1.5B' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Verify the public model and splitter
+        run: |
+          mkdir -p payload runtime
+          cd payload
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+            --connect-timeout 20 --retry 3 --max-time 3960 --continue-at - --output full.gguf \
+            https://asen-tech.com/v1/product/model
+          echo '3cfabaed36f649c4f39ce247a7e52dde33ac9ac085f60234359ec7f2f25f8dfa  full.gguf' | sha256sum -c -
+          test "$(stat -c '%s' full.gguf)" = '3093671680'
+          cd ../runtime
+          curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+            --connect-timeout 20 --retry 3 --max-time 100 --output splitter.tar.gz \
+            https://github.com/ggml-org/llama.cpp/releases/download/b11669/llama-b11669-bin-ubuntu-x64.tar.gz
+          echo 'cf07c1c112d709bd67e522017471de57ed0ec8bea031d732c5422351c07f65ac  splitter.tar.gz' | sha256sum -c -
+          tar -xzf splitter.tar.gz --no-same-owner
+
+      - name: Check every native GGUF shard
+        run: |
+          mapfile -t executables < <(find "$(pwd)/runtime" -type f -name llama-gguf-split)
+          test "${#executables[@]}" -eq 1
+          splitter="${executables[0]}"
+          cd payload
+          LD_LIBRARY_PATH="$(dirname "$splitter")" "$splitter" --split --split-max-size 780M full.gguf Ketupa-EDA-Lite-1.5B-F16
+          cat > GGUF-SHA256SUMS <<'SUMS'
+          03b373606316bf7ed2883cf2c251dc1e6ca241fb36c05ee73dfe03fb87a2fee6  Ketupa-EDA-Lite-1.5B-F16-00001-of-00004.gguf
+          f44ac7e55982252d34b9b088826d34dc53dd5ef22f143dc7fd75c8a549f5cb92  Ketupa-EDA-Lite-1.5B-F16-00002-of-00004.gguf
+          eb3f8aef3e67c6354da2c668ab5a903faacca8025284e68e60b1d27be4fe140f  Ketupa-EDA-Lite-1.5B-F16-00003-of-00004.gguf
+          c59fdb61fc7cec60175f6b5d3eee499b87f7a78325e453ce3fd09780f93bad23  Ketupa-EDA-Lite-1.5B-F16-00004-of-00004.gguf
+          SUMS
+          sha256sum -c GGUF-SHA256SUMS
+
+      - name: Upload without replacing existing release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: Shallot-2009/Ketupa-EDA-Lite-1.5B
+        run: |
+          cd payload
+          tag=v2026.12.16
+          release="$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq '.id')"
+          test "$release" = 486326248
+          endpoint="repos/$GH_REPO/releases/$release/assets?per_page=100"
+          read_asset() {
+            gh api "$endpoint" | jq -r --arg name "$1" \
+              '.[] | select(.name == $name) | [.state, .digest, .size] | @tsv'
+          }
+          while read -r sha name; do
+            expected="$(printf 'uploaded\tsha256:%s\t%s' "$sha" "$(stat -c '%s' "$name")")"
+            current="$(read_asset "$name")"
+            if [[ -z "$current" ]]; then
+              # A concurrent upload can race this check; accept only a verified result.
+              gh release upload "$tag" "$name" || true
+              current="$(read_asset "$name")"
+            fi
+            if [[ "$current" != "$expected" ]]; then
+              echo "Missing or different asset: $name" >&2
+              exit 1
+            fi
+            echo "Verified: $name"
+          done < GGUF-SHA256SUMS
