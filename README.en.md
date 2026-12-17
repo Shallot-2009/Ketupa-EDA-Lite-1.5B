@@ -1,22 +1,27 @@
 # Ketupa-EDA-Lite-1.5B
 
-[中文](README.md) · [Model card](MODEL_CARD.md) · [Releases](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases)
+[中文](README.md) · [GitHub download](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16) · [Model card](MODEL_CARD.md)
 
-An open-weight EDA assistant customized by hongbo.li. The published v6 weights are a fine-tuned and merged derivative of [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct), not Qwen4. Use it as a standalone chat model or as a read-only advisor for Ketupa workflows, CIR netlists, layout methods, and signal/power integrity. It does not run solvers or certify engineering results.
+An EDA assistant customized by **hongbo.li** from [Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct). Use it for standalone chat or as a read-only advisor for Ketupa workflows, CIR netlist drafts, layout review, and SI/PI questions. It does not run solvers or certify engineering results.
 
-## Models and quickstart
+## Download and deploy
 
-Download the [3.09 GB F16 GGUF](https://asen-tech.com/v1/product/model) from the official model host. The [versioned GitHub release](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16) provides the release notes, model link and checksum. The file's SHA-256 is `3cfabaed36f649c4f39ce247a7e52dde33ac9ac085f60234359ec7f2f25f8dfa`.
+Download all four `Ketupa-EDA-Lite-1.5B-F16-0000*-of-00004.gguf` files from [GitHub Releases](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16). Put them in one directory; [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) discovers the other shards when you pass the first one. The full F16 weights total about 3.09 GB. Verify the files against `GGUF-SHA256SUMS` from the release.
+
+Standalone chat:
 
 ```sh
-llama-cli -m Ketupa-EDA-Lite-1.5B-F16.gguf -cnv -c 4096 -n 512
-llama-server -m Ketupa-EDA-Lite-1.5B-F16.gguf --alias Ketupa-EDA-Lite-1.5b --host 127.0.0.1 --port 8080 -c 4096
+llama-cli -m Ketupa-EDA-Lite-1.5B-F16-00001-of-00004.gguf -cnv -c 4096 -n 512
 ```
 
-The server is optional; run it separately when connecting another agent. Use `http://127.0.0.1:8080/v1` and model ID `Ketupa-EDA-Lite-1.5b`. Keep the primary agent in control; use this model for scoped advice and verify tool versions, flags, and outputs before acting. A no-key hosted API is available at `https://asen-tech.com/v1`; only send information approved for external processing.
+As an advisor, run a local OpenAI-compatible endpoint:
 
-## Evaluation and license
+```sh
+llama-server -m Ketupa-EDA-Lite-1.5B-F16-00001-of-00004.gguf --alias Ketupa-EDA-Lite-1.5b --host 127.0.0.1 --port 8080 -c 4096
+```
 
-On 18 internal regression questions, without retrieval, both v5 and v6 passed 3/18. With the same retrieval and prompts, v5 passed 7/18 and v6 passed 10/18. The 17/18 result used additional runtime rules not included in the open weights. No independent signoff or superiority over general-purpose assistants is claimed.
+Use base URL `http://127.0.0.1:8080/v1` and model ID `Ketupa-EDA-Lite-1.5b`. The primary agent can call [`examples/chat.py`](examples/chat.py) for scoped questions and validate the output itself. On Windows, use `./llama-cli.exe` or `./llama-server.exe` if the binaries are not on PATH. See [deployment notes](DEPLOYMENT.md) for download, checksums, GPU options, and the hosted endpoint.
 
-The published weights and examples are under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). Private training data, retrieval indexes, the production service, Ketupa Runtime, and third-party solvers are outside this release. Cite this release and the [Qwen2.5 Technical Report](https://arxiv.org/abs/2412.15115). The page structure follows [Qwen4](https://github.com/QwenLM/Qwen4) as a publication reference only.
+## License and scope
+
+[Apache-2.0](LICENSE) applies to the published derivative weights and examples; see [NOTICE](NOTICE). The model is a text advisor. The release does not include private training data, retrieval indexes, the production service, Ketupa Runtime, or third-party solvers. Cite this release and the [Qwen2.5 Technical Report](https://arxiv.org/abs/2412.15115) where applicable.
