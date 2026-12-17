@@ -6,7 +6,7 @@ An EDA assistant customized by **hongbo.li** from [Qwen2.5-1.5B-Instruct](https:
 
 ## Download and deploy
 
-Download all four `Ketupa-EDA-Lite-1.5B-F16-0000*-of-00004.gguf` files from [GitHub Releases](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16). Put them in one directory; [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) discovers the other shards when you pass the first one. The full F16 weights total about 3.09 GB. Verify the files against `GGUF-SHA256SUMS` from the release.
+Download all four `Ketupa-EDA-Lite-1.5B-F16-0000*-of-00004.gguf` files from [GitHub Releases](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16). Put them in one directory; [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) discovers the other shards when you pass the first one. The full F16 weights total about 3.09 GB. Verify the files against `GGUF-SHA256SUMS` from the release. If not all GitHub assets are listed, use the [official single-file GGUF](https://asen-tech.com/v1/product/model) and put its path after `-m`.
 
 Standalone chat:
 

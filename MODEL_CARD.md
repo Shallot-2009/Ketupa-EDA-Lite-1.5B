@@ -6,7 +6,7 @@
 | Base model | [Qwen/Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct) |
 | Release | `v2026.12.16`, merged v6 weights |
 | Parameter count | 1,543,714,304 |
-| Distribution | F16 GGUF, four native shards on GitHub Releases |
+| Distribution | F16 GGUF; four native shards or the official single file |
 | Input | Chinese or English EDA text |
 | License | [Apache-2.0](LICENSE), with [upstream attribution](NOTICE) |
 

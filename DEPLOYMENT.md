@@ -17,6 +17,8 @@
    }
    ```
 
+如果 GitHub 暂时未列齐四个附件，可用[官方单文件 GGUF](https://asen-tech.com/v1/product/model)，后面的命令把 `-m` 参数改为该单文件路径。
+
 ## 2. 命令行独立使用
 
 从能调用 llama.cpp 的目录运行以下命令；若模型放在别处，将 `-m` 后的路径替换为第一片的完整路径。Windows 在执行文件目录用 `./llama-cli.exe`，Linux 未加入 PATH 时用 `./llama-cli`。

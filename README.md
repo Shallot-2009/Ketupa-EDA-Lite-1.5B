@@ -12,7 +12,7 @@ Ketupa-EDA-Lite-1.5B 是由 **hongbo.li** 定制的 EDA 助手，基于 [Qwen2.5
 
 ## 下载模型
 
-在 [GitHub Releases](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16) 下载四个 `Ketupa-EDA-Lite-1.5B-F16-0000*-of-00004.gguf`，放在同一目录。它们合计约 **3.09 GB**，是同一份完整 F16 权重；不用解压或手动合并。校验值见同页的 `GGUF-SHA256SUMS`。
+在 [GitHub Releases](https://github.com/Shallot-2009/Ketupa-EDA-Lite-1.5B/releases/tag/v2026.12.16) 下载四个 `Ketupa-EDA-Lite-1.5B-F16-0000*-of-00004.gguf`，放在同一目录。它们合计约 **3.09 GB**，是同一份完整 F16 权重；不用解压或手动合并。校验值见同页的 `GGUF-SHA256SUMS`。如果 GitHub 附件未显示齐全，也可下载[官方单文件](https://asen-tech.com/v1/product/model)，把 `-m` 改为单文件路径。
 
 如果装有 GitHub CLI，可以一次下载：
 
